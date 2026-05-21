@@ -1,6 +1,7 @@
 # Deep Research Prompt Builder
 
-> 为 ChatGPT Deep Research、Gemini Deep Research 等深度调研代理构建**自包含**提示词集的 Claude Code Skill / A Claude Code Skill that builds **self-contained** prompt sets for ChatGPT Deep Research, Gemini Deep Research, and similar deep-research agents.
+> 为 ChatGPT Deep Research、Gemini Deep Research 等深度调研代理构建**自包含提示词集**，并可选生成**候选图像 brief 与多系列视觉提示词附录**的 Claude Code Skill。  
+> A Claude Code Skill that builds **self-contained prompt sets** for ChatGPT Deep Research, Gemini Deep Research, and similar agents, with an optional **candidate-figure brief and multi-series visual prompt appendix** workflow.
 
 ---
 
@@ -8,7 +9,9 @@
 
 ### 简介
 
-**Deep Research Prompt Builder** 是一个 Claude Code Skill，把一个模糊的调研主题（"食物网模型进展"、"碳市场政策对比"、"EV 电池产业链投资展望"……）拆分成 **5–10 个聚焦的、可直接复制粘贴**的 Deep Research 提示词。需要时，它还可以为 DR 系列报告追加候选图像 brief 和多系列插图提示词附录。
+**Deep Research Prompt Builder** 是一个 Claude Code Skill，用于把一个模糊的调研主题（"食物网模型进展"、"碳市场政策对比"、"EV 电池产业链投资展望"……）拆分成 **5–10 个聚焦的、可直接复制粘贴**的 Deep Research 提示词。每个提示词都是自包含的，包含项目背景、资料与方法要求、研究问题、输出结构和澄清问题预答，适合分别粘贴到 ChatGPT Deep Research、Gemini Deep Research 或类似深度调研代理中运行。
+
+从 `v1.1.0` 起，Skill 还支持可选的 **Visual appendix mode**：在生成 DR 系列提示词的同时，为报告章节、机制图、概念科学插图、信息图壳等场景追加候选图像 brief 和多系列 image prompts，并把真实数据图、真实地图、真实网络拓扑等不适合图像模型的图件重定向到合适工具。
 
 它解决三个常见痛点：
 
@@ -16,7 +19,7 @@
 2. **多次 DR 输出无法合并** — 每次跑出来的引用规范、可信度标注、章节结构都不一样。
 3. **DR 在启动前反复问澄清问题** — 浪费一个对话回合。
 
-本 Skill 通过强制的 **七段结构 + 统一来源块 + 澄清问题预答** 把这三个问题一次性解决。
+本 Skill 通过强制的 **七段结构 + 统一来源块 + 澄清问题预答** 把这三个问题一次性解决；如果启用视觉附录模式，还会把“每个专题适合配什么图、哪些图不能用图像模型生成、哪些图像 prompt 可以先作为概念草案”整理进同一个 Markdown 交付文件。
 
 ### 这个 Skill 输出什么？
 
@@ -180,7 +183,9 @@ deep-research-prompt-builder/
 
 ### Introduction
 
-**Deep Research Prompt Builder** is a Claude Code Skill that decomposes a fuzzy research topic ("advances in food-web modeling", "comparative carbon market policy", "EV battery investment outlook"...) into **5–10 focused, copy-paste-ready** Deep Research prompts. When requested, it can also append candidate figure briefs and multi-series image prompts for report illustrations.
+**Deep Research Prompt Builder** is a Claude Code Skill that decomposes a broad or fuzzy research topic ("advances in food-web modeling", "comparative carbon market policy", "EV battery investment outlook"...) into **5–10 focused, copy-paste-ready** Deep Research prompts. Each prompt is self-contained and includes project background, sourcing and methodology requirements, research questions, output structure, and pre-answered clarification questions, so it can be pasted directly into ChatGPT Deep Research, Gemini Deep Research, or a similar agent.
+
+Since `v1.1.0`, the Skill also supports optional **Visual appendix mode**. When requested, it can add candidate figure briefs and multi-series image prompts for report chapters, mechanism diagrams, conceptual scientific illustrations, infographic shells, and related visuals, while redirecting real-data charts, real maps, and true network topologies to the appropriate plotting, GIS, or graph-visualization workflow.
 
 It solves three recurring problems:
 
@@ -188,7 +193,7 @@ It solves three recurring problems:
 2. **Multiple DR outputs don't merge cleanly** — citation styles, confidence tags, and chapter structures drift between runs.
 3. **DR keeps asking clarifying questions before running** — wasted turns.
 
-The Skill solves all three through a strict **seven-section structure + unified sourcing block + pre-answered clarifications**.
+The Skill solves all three through a strict **seven-section structure + unified sourcing block + pre-answered clarifications**. If visual appendix mode is enabled, it also records which figures are suitable for image-generation prompts, which should be produced with other tools, and which prompts are provisional pending future DR outputs.
 
 ### What it produces
 
