@@ -8,7 +8,7 @@
 
 ### 简介
 
-**Deep Research Prompt Builder** 是一个 Claude Code Skill，把一个模糊的调研主题（"食物网模型进展"、"碳市场政策对比"、"EV 电池产业链投资展望"……）拆分成 **5–10 个聚焦的、可直接复制粘贴**的 Deep Research 提示词。
+**Deep Research Prompt Builder** 是一个 Claude Code Skill，把一个模糊的调研主题（"食物网模型进展"、"碳市场政策对比"、"EV 电池产业链投资展望"……）拆分成 **5–10 个聚焦的、可直接复制粘贴**的 Deep Research 提示词。需要时，它还可以为 DR 系列报告追加候选图像 brief 和多系列插图提示词附录。
 
 它解决三个常见痛点：
 
@@ -26,6 +26,7 @@
 - 一份**使用说明**（运行顺序、合并建议）
 - 一份**假设与范围说明**（在快速模式下记录推断决策）
 - 跨专题的**整合附录**（如何把多次 DR 输出合并成最终交付物）
+- 可选的**视觉提示词附录**（候选图像 brief、多系列 image prompts、红线图件重定向）
 
 每个提示词包含七个固定段落：
 
@@ -45,6 +46,16 @@
 | 政策研究 | `template-policy.md` | 法律法规、部委文件、官方统计 → 智库报告 → 学术期刊 |
 | 行业研究 | `template-industry.md` | 公司财报、交易所披露 → 卖方研究、咨询报告 → 行业媒体 |
 | 跨领域 | 主交付物决定主模板，次领域贡献证据规则 | 合并源优先级 |
+
+### 可选：视觉提示词附录
+
+当用户要求"每章配图"、"插图提示词"、"图像 prompt"、"报告视觉方案"或"生成系列图像提示词 Markdown"时，Skill 会启用 **Visual appendix mode**：
+
+- 在每个 DR prompt 的输出要求中加入 `Candidate figures for this topic`
+- 在最终 Markdown 中追加候选图像 brief 表
+- 为适合图像模型的概念图、机制图、章节开篇图、信息图壳生成多系列 image prompts
+- 对真实数据图、真实地图、真实网络/食物网拓扑、精确数值图进行红线重定向，建议使用 R/Python、QGIS、Mermaid/draw.io、igraph/Gephi/Cytoscape/cheddar 等工具
+- 图像提示词会标注为 provisional，等 DR 输出回来后可再精修
 
 ### 安装方式
 
@@ -100,6 +111,9 @@ Skill 会问 1–3 个关键问题（交付物类型、地理/时间范围、子
 [第 5 步] 填充七段模板生成每条提示词
    │
    ▼
+[第 5.5 步] 可选: 生成候选图像 brief 与多系列视觉提示词附录
+   │
+   ▼
 [第 6 步] 组装单个 Markdown 输出文件
    │
    ▼
@@ -117,7 +131,8 @@ deep-research-prompt-builder/
     ├── examples.md                   # 三个领域的工作样例
     ├── template-research.md          # 科学研究模板
     ├── template-policy.md            # 政策研究模板
-    └── template-industry.md          # 行业研究模板
+    ├── template-industry.md          # 行业研究模板
+    └── visual-prompt-appendix.md     # 可选视觉提示词附录规则
 ```
 
 ### 与其他 Skill 的边界
@@ -128,8 +143,10 @@ deep-research-prompt-builder/
 | `citation-management` | 从 DR 输出中提取引用、转 BibTeX/RIS |
 | `zotero-library-manager` | Zotero 库管理与重组 |
 | `manuscript-review` | 完整稿件的多 Agent 评审 |
+| `image-prompt-builder` | 专门构建独立图像提示词集；本仓库只内置 DR 报告配图的轻量附录模式 |
 
 本 Skill **不运行** DR，DR 运行在 ChatGPT/Gemini 等外部工具中；也**不整理** DR 输出的引用，那是 `citation-management` 的工作。
+它也不把真实数据图、真实地图或真实网络拓扑伪装成图像生成任务；这些会被重定向到代码、GIS 或网络可视化工具。
 
 ### 设计决策（为什么这样设计）
 
@@ -144,6 +161,9 @@ deep-research-prompt-builder/
 
 4. **为什么默认 5–10 个子主题？**
    少于 5 个意味着子主题太宽（DR 输出会浅）；多于 10 个意味着分类粒度过细，整合时会出现大量重复。这个数字范围是经验得出的甜点。
+
+5. **为什么视觉提示词是可选附录，而不是主流程？**
+   DR prompt builder 的主业是拆解研究问题和约束资料方法。报告插图是下游交付，只有用户明确需要时才生成。这样既能让报告、章节和视觉系统保持一致，又不会让基础 DR prompt 变得臃肿。
 
 ### 贡献
 
@@ -160,7 +180,7 @@ deep-research-prompt-builder/
 
 ### Introduction
 
-**Deep Research Prompt Builder** is a Claude Code Skill that decomposes a fuzzy research topic ("advances in food-web modeling", "comparative carbon market policy", "EV battery investment outlook"...) into **5–10 focused, copy-paste-ready** Deep Research prompts.
+**Deep Research Prompt Builder** is a Claude Code Skill that decomposes a fuzzy research topic ("advances in food-web modeling", "comparative carbon market policy", "EV battery investment outlook"...) into **5–10 focused, copy-paste-ready** Deep Research prompts. When requested, it can also append candidate figure briefs and multi-series image prompts for report illustrations.
 
 It solves three recurring problems:
 
@@ -178,6 +198,7 @@ A single Markdown file containing:
 - A **usage guide** (suggested run order, integration notes)
 - An **assumptions & scope** section (documenting inferred decisions in fast mode)
 - An **integration appendix** explaining how to merge multiple DR outputs into the final deliverable
+- An optional **visual prompt appendix** with candidate figure briefs, multi-series image prompts, and red-line redirects
 
 Each prompt has seven fixed sections:
 
@@ -197,6 +218,16 @@ Each prompt has seven fixed sections:
 | Policy research | `template-policy.md` | Laws, regulations, ministry documents → think tanks → academic journals |
 | Industry research | `template-industry.md` | Company filings, exchange disclosures → sell-side & consultancy → trade press |
 | Hybrid | Final deliverable picks primary; secondary contributes evidence rules | Merged source priority |
+
+### Optional visual prompt appendix
+
+When the user asks for chapter visuals, illustration prompts, image prompts, report visuals, or a Markdown image-prompt package, the Skill enables **Visual appendix mode**:
+
+- Adds `Candidate figures for this topic` to each DR prompt's output requirements
+- Adds a candidate-figure inventory to the final Markdown file
+- Generates multi-series image prompts for conceptual illustrations, mechanism diagrams, chapter openers, and infographic shells
+- Redirects real-data charts, real maps, true network/food-web topologies, and precise numerical plots to R/Python, GIS, Mermaid/draw.io, or network-visualization tools
+- Marks image prompts as provisional when they depend on future DR outputs
 
 ### Installation
 
@@ -252,6 +283,9 @@ User topic
 [Step 5] Fill seven-section template for each prompt
    │
    ▼
+[Step 5.5] Optional: build candidate figure briefs and visual prompt appendix
+   │
+   ▼
 [Step 6] Assemble into single Markdown output file
    │
    ▼
@@ -269,7 +303,8 @@ deep-research-prompt-builder/
     ├── examples.md                   # Worked examples for three domains
     ├── template-research.md          # Scientific research template
     ├── template-policy.md            # Policy research template
-    └── template-industry.md          # Industry research template
+    ├── template-industry.md          # Industry research template
+    └── visual-prompt-appendix.md     # Optional visual prompt appendix rules
 ```
 
 ### Boundaries with other skills
@@ -280,8 +315,10 @@ deep-research-prompt-builder/
 | `citation-management` | Extract citations from DR outputs, convert to BibTeX/RIS |
 | `zotero-library-manager` | Manage and reorganize a Zotero library |
 | `manuscript-review` | Multi-agent review of a full manuscript |
+| `image-prompt-builder` | Dedicated standalone image-prompt packages; this repo only includes a lightweight DR-report visual appendix mode |
 
 This Skill does **not** run DR (that happens in ChatGPT/Gemini/etc.) and does **not** clean up the references DR returns (that's `citation-management`).
+It also does **not** turn real charts, real maps, or true network topologies into image-generation prompts; those are redirected to the correct plotting, GIS, or graph workflows.
 
 ### Design decisions
 
@@ -296,6 +333,9 @@ This Skill does **not** run DR (that happens in ChatGPT/Gemini/etc.) and does **
 
 4. **Why default to 5–10 sub-topics?**
    Fewer than 5 makes each sub-topic too broad (shallow output). More than 10 means overly fine slicing with heavy duplication during integration. The 5–10 range is the empirical sweet spot.
+
+5. **Why is visual prompting optional?**
+   The Skill's primary job is research-prompt decomposition and sourcing discipline. Figure prompts are downstream report-support assets, so they are generated only when requested. This keeps the DR prompt set focused while still supporting coherent report visuals.
 
 ### Contributing
 

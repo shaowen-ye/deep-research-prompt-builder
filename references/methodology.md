@@ -13,6 +13,7 @@ This file is the playbook. Read it before generating prompts on a new project. I
 - 6. Common pitfalls
 - 7. Domain differences and hybrid projects
 - 8. Length, density, and output file handling
+- 9. Optional visual appendix mode
 
 ## 0. Mode selection and assumptions
 
@@ -22,6 +23,7 @@ Use the smallest workflow that solves the user's request:
 - **Prompt-set mode**: several DR runs that later merge into a deliverable. Use this for reports, theses, market studies, policy proposals, strategy documents, and broad research questions.
 - **Fast mode**: proceed with reasonable assumptions when the user wants a draft or has already provided enough context. Mark inferred facts in the output file.
 - **Rigorous mode**: ask for confirmation before generation when decomposition, source priority, geography, or time scope could materially change the output.
+- **Visual appendix mode**: optional add-on when the user explicitly wants figure briefs or image prompts alongside the DR prompt set.
 
 Assumptions are acceptable for low-impact choices such as exact project title, output slug, or default sub-topic count. Ask instead of assuming when the missing detail changes source hierarchy, legal jurisdiction, fiscal period, disease/species/population, investment horizon, or decision audience.
 
@@ -167,3 +169,16 @@ A well-built single prompt is typically 600–1000 words. Shorter than 500 usual
 The whole prompt file for a 7-topic project lands around 7000–10000 words. That's normal. The user copies one block at a time.
 
 The output file should include usage notes, assumptions and scope if any facts were inferred, each prompt as a separate code block, and integration notes. Save to the user's requested path when provided; otherwise use a writable local working directory. `/mnt/user-data/outputs` is only a fallback when it exists.
+
+## 9. Optional visual appendix mode
+
+Visual appendix mode extends the prompt set with candidate figure briefs and image prompts for conceptual report visuals. It should not distract from the DR prompt set itself.
+
+Rules:
+
+- Enable only when the user asks for figures, illustrations, image prompts, report visuals, or a visual prompt appendix.
+- Read `references/visual-prompt-appendix.md` before generating this appendix.
+- Add a candidate-figures deliverable to every DR prompt so DR later returns figure ideas with evidence needs and production-route safety tags.
+- Treat image prompts as provisional when they depend on future DR findings.
+- Redirect real-data charts, real maps, true network topologies, and precise numerical plots to code/GIS/network tools.
+- Keep the visual appendix in the same Markdown file unless the user asks for a separate image-prompt file.

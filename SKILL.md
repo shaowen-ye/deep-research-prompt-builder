@@ -1,13 +1,13 @@
 ---
 name: deep-research-prompt-builder
-description: Build self-contained prompt sets for ChatGPT Deep Research, Gemini Deep Research, or similar deep-research agents. Use when the user wants to prepare a Deep Research run, draft one or more DR prompts, decompose a large research topic into focused sub-topics, or plan literature/background research for a report, policy brief, investment memo, strategy document, thesis, or scientific study. Supports scientific, policy, industry/market, and hybrid research projects; each prompt includes role, project background, sourcing rules, research goal, 5-8 questions, output structure, and clarification pre-answers.
+description: Build self-contained prompt sets for ChatGPT Deep Research, Gemini Deep Research, or similar deep-research agents. Use when the user wants to prepare a Deep Research run, draft DR prompts, decompose a large research topic into sub-topics, or plan literature/background research for a report, brief, memo, thesis, or scientific study. Supports scientific, policy, industry/market, and hybrid projects; can optionally add candidate figure briefs and multi-series image-prompt appendices for report illustrations.
 ---
 
 # Deep Research Prompt Builder
 
 ## What this skill produces
 
-A Markdown file containing one or more **self-contained Deep Research prompts**. Each prompt is a single code block the user can copy verbatim into ChatGPT Deep Research, Gemini Deep Research, or a similar agent — no extra context module required. The file also includes a short usage guide, assumptions made, suggested running order, and (for multi-topic projects) integration notes.
+A Markdown file containing one or more **self-contained Deep Research prompts**. Each prompt is a single code block the user can copy verbatim into ChatGPT Deep Research, Gemini Deep Research, or a similar agent — no extra context module required. The file also includes a short usage guide, assumptions made, suggested running order, and (for multi-topic projects) integration notes. When requested, the file also includes candidate figure briefs and a multi-series image-prompt appendix for report illustrations.
 
 A "self-contained" prompt has seven sections:
 
@@ -29,6 +29,7 @@ Pick the lightest mode that satisfies the user's request:
 - **Prompt-set mode** — default for reports, theses, strategy studies, policy proposals, market maps, or any broad topic. Produce 5-10 prompts unless the user specifies another count.
 - **Fast mode** — use when the user says to proceed, asks for a draft, or provides enough context to infer the rest. State assumptions in the output file and keep moving.
 - **Rigorous mode** — use when the stakes are high, the topic boundaries are unclear, the user has source constraints, or the user asks to confirm the plan first. Ask only for missing information that materially changes the prompts.
+- **Visual appendix mode** — use only when the user asks for figures, illustrations, image prompts, visual prompts, chapter visuals, report visuals, or a Markdown image-prompt appendix alongside the DR prompt set.
 
 If the user wants Claude itself to do the research, do that task instead of building DR prompts. If the user wants both, build the prompts first, then offer to help process returned DR outputs.
 
@@ -52,6 +53,7 @@ Useful if available:
 - **User's own expertise** — the user is usually a domain expert; do not over-explain basics back to them
 - **Existing materials** — anything the user already has (a draft outline, prior reports, a chapter skeleton). If yes, ask to see them.
 - **How many sub-topics** — typical good range is 5–10; let the user override
+- **Visual appendix needs** — only if requested: target image tool, desired figure series, shared visual style, prompts per series, and whether image prompts should be provisional pending DR outputs
 
 Do not ask all of these as separate questions. Bundle into 1-3 compact questions where possible. If the user supplied a draft outline or chapter skeleton, use it as the first decomposition candidate instead of inventing a new one.
 
@@ -76,6 +78,8 @@ If the user says "other" or the domain is unclear, default to `template-research
 Read `references/methodology.md` for: how to decompose into sub-topics, how to write good clarification pre-answers, common pitfalls. This is not optional — the methodology file contains the patterns that make prompts work, and skipping it produces generic, unfocused prompts.
 
 If you have not built DR prompts for this domain before, also read `references/examples.md` for one or two worked examples.
+
+If visual appendix mode is enabled, read `references/visual-prompt-appendix.md`. This is required because image prompts have their own red-line categories: real-data charts, real maps, true network topologies, and precise numerical plots must be redirected to code/GIS/network tools.
 
 ### Step 4 — Decompose into sub-topics
 
@@ -102,6 +106,19 @@ For each confirmed or assumed sub-topic, fill in the seven-section template from
 - Always include "Clarification pre-answers" — even short ones. They lock down scope and time-range so DR doesn't reflexively ask before running.
 - Include concrete units, jurisdictions, time ranges, databases, journals, regulators, exchanges, or source portals whenever the domain makes them relevant.
 - For hybrid projects, keep one single merged "General sourcing & methodology requirements" block and reuse it verbatim across all prompts. Do not let different prompts drift into different citation/source rules.
+- If visual appendix mode is enabled, add a short "Candidate figures for this topic" requirement to each prompt's "Output structure & deliverables" section. Use the exact pattern in `references/visual-prompt-appendix.md` so DR returns figure ideas with production-route safety tags.
+
+### Step 5.5 — Build the optional visual appendix
+
+Only run this step when visual appendix mode is enabled.
+
+Build three components:
+
+1. **Candidate figure brief inventory** — map each DR topic to candidate figures and classify each as image-safe or redirected.
+2. **Visual prompt set** — multi-series image prompts for image-safe conceptual visuals. Each prompt must be standalone, English first, Chinese audit version second.
+3. **Red-line redirects** — figures that need R/Python, QGIS/ArcGIS, Mermaid/draw.io, or network tools instead of image generation.
+
+Use `references/visual-prompt-appendix.md` for the structure and quality checks. Mark prompts as **provisional** if they depend on evidence expected from future DR outputs.
 
 ### Step 6 — Assemble the output file
 
@@ -132,6 +149,15 @@ clarification pre-answers can be tweaked, suggested running order]
 ## Appendix: Integration notes
 [How to consolidate outputs, where the "information gaps" sections feed
 into the user's deliverable]
+
+## Appendix A: Candidate Figure Briefs
+[Only in visual appendix mode: topic-to-figure table]
+
+## Appendix B: Visual Prompt Set
+[Only in visual appendix mode: shared visual identity + multi-series image prompts]
+
+## Appendix C: Red-line Redirects and Visual QA
+[Only in visual appendix mode: unsafe figures routed to R/Python/GIS/network/vector workflows]
 ````
 
 Language: match the user's working language. If the user writes in Chinese, the prompt content should be Chinese; if in English, English. Mixed is fine when the user mixes.
@@ -170,6 +196,7 @@ Before presenting, perform a quick explicit self-check and fix failures:
 - Output structure specifies concrete tables/sections, not just "write a report".
 - An "Information gaps" section is required at the end of every DR output.
 - The output file includes assumptions/scope notes when fast mode inferred missing facts.
+- If visual appendix mode is enabled, each DR prompt asks for candidate figures, the appendix separates image-safe prompts from red-line redirects, and every image prompt is standalone with a Chinese audit version.
 
 ## A note on what this skill does NOT do
 
